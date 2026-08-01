@@ -42,6 +42,7 @@ check(/regions: \[/.test(main) && /Metro Crater/.test(main) && /Moonfall Citadel
 check(/techniques: \[/.test(main) && /Meteor Rush/.test(main) && /Quiet Pulse/.test(main), "cycle 16 technique notes are closed");
 check(/bosses: \[/.test(main) && /Crown Engine/.test(main) && /Eclipse Heir/.test(main), "cycle 16 boss notes are closed");
 check(/function train/.test(main) && /grantXp\(firstMiraLesson \? 16 : 12, "training"\)/.test(main), "cycle 17 mentor training is closed");
+check(/function startBrainTraining/.test(main) && /Brain Training/.test(main) && /function brainInputDirection/.test(main) && /state\.flags\.brainTraining\.bestScore/.test(main), "brain training drill exists");
 check(/function applyWeatherTrainingBonus/.test(main) && /Thunderstorm/.test(main) && /completeObjective\(32\)/.test(main), "cycle 17 weather training is closed");
 check(/gainFormMastery/.test(main) && /weather training/.test(main) && /species\.id === "starforged"/.test(main), "cycle 17 form mastery is closed");
 check(/function completeHiddenTrial/.test(main) && /hiddenTrialsCompleted/.test(main) && /Quiet Pulse resonance/.test(main), "cycle 17 hidden trials are closed");
@@ -86,7 +87,7 @@ check(/const objectiveTargets = {/.test(main) && /Dust Barrens gate/.test(main),
 check(/currentQuestTarget/.test(main) && /questCompassLine/.test(main), "quest compass resolver exists");
 check(/currentQuestWaypoint/.test(main) && /nextZoneToward/.test(main) && /Route to/.test(main), "quest compass routes across zones");
 check(/drawQuestCompass/.test(main) && /drawCompassRing/.test(main), "quest compass visuals exist");
-check(/Next action:/.test(main) && /toward \$\{target\.finalTarget\.label\}/.test(main), "quest compass action copy exists");
+check(/function questDirection/.test(main) && /tile\$\{steps === 1/.test(main), "quest compass direction and distance copy exists");
 check(/Campaign Arcs/.test(main) && /currentQuestArc/.test(main), "quest log groups campaign arcs");
 check(/Branch: \$\{state\.branch\}/.test(main) && /function chooseBranch/.test(main) && /branchBonusApplied/.test(main), "cycle 3 branch echoes are closed");
 check(/Hidden mentor/.test(main) && /activeNpcs/.test(main) && /role === "hidden"/.test(main), "cycle 3 hidden leads are closed");
@@ -132,6 +133,10 @@ check(/if \(state\.maps\[id\]\) return state\.maps\[id\]/.test(main), "cycle 14 
 check(/createOscillator/.test(main) && /function sfx/.test(main) && /function updateMusic/.test(main), "cycle 14 audio budget is closed");
 check(/function updateHud/.test(main) && !/ui\.objectivePanel\.innerHTML/.test(main) && !/ui\.actionPanel\.innerHTML/.test(main) && !/ui\.log\.innerHTML/.test(main), "cycle 14 DOM budget is closed");
 check(/actionBar/.test(html) && /function actionSlots/.test(main) && /activeInput/.test(main) && /Controller/.test(main) && /Keyboard/.test(main), "bottom-right action bar adapts to current input");
+check(/questTracker/.test(html) && /function updateQuestTracker/.test(main) && /function questArcProgress/.test(main), "live quest tracker reports route and arc progress");
+check(/techniqueBar/.test(html) && /function updateTechniqueBar/.test(main) && /Needs \$\{skillName/.test(main), "technique strip exposes controls, costs, and locks");
+check(/function recommendedSkillId/.test(main) && /function renderSkillsModal/.test(main) && /persist\(\)/.test(main), "skill screen recommends choices and saves purchases");
+check(/menuBtn/.test(html) && /menuItems/.test(html) && /controlsBtn/.test(html) && /function toggleMenu/.test(main) && /function addToast/.test(main) && /delete serializable\.log/.test(main), "compact micro menu and toasts replace broad overlays");
 check(Array.from({ length: 20 }, (_, i) => `## Cycle ${i + 1}:`).every((heading) => closureLog.includes(heading)), "cycle 20 production smoke sees all cycles closed");
 check(/Query Brain/.test(sliceContract) && /focused external research/.test(sliceContract) && /npm\.cmd run check/.test(sliceContract), "cycle 20 authoring loop is closed");
 check(/Data Boundaries/.test(sliceContract) && /src\/expansionBlueprints\.js`: internal agent backlog only/.test(sliceContract), "cycle 20 data boundaries are closed");

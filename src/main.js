@@ -18,7 +18,10 @@ const ui = {
   levelText: document.getElementById("levelText"),
   formText: document.getElementById("formText"),
   moneyText: document.getElementById("moneyText"),
+  questTracker: document.getElementById("questTracker"),
   actionBar: document.getElementById("actionBar"),
+  techniqueBar: document.getElementById("techniqueBar"),
+  toastStack: document.getElementById("toastStack"),
   modal: document.getElementById("modal"),
   modalTitle: document.getElementById("modalTitle"),
   modalBody: document.getElementById("modalBody"),
@@ -238,14 +241,14 @@ const codex = {
 };
 
 const skillTree = [
-  { id: "dash", name: "Flash Step", cost: 1, desc: "Dash farther and spend less spirit." },
-  { id: "blast", name: "Focused Blast", cost: 1, desc: "Charged blasts crack heavy terrain." },
-  { id: "guard", name: "Iron Guard", cost: 1, desc: "Guard reduces more damage." },
-  { id: "loot", name: "Scavenger Sense", cost: 1, desc: "Rare loot glints on the map." },
-  { id: "sparring", name: "Sparring Focus", cost: 1, desc: "Training and sparring rewards grant a small bonus." },
-  { id: "weather", name: "Storm Reader", cost: 2, desc: "Weather penalties become smaller." },
-  { id: "hidden", name: "Quiet Pulse", cost: 2, desc: "Reveals hidden technique shrines." },
-  { id: "form", name: "Aura Mastery", cost: 2, desc: "Forms drain slower." },
+  { id: "dash", group: "Movement", name: "Flash Step", cost: 1, desc: "Dash farther and spend less spirit.", unlocks: "Faster routes and safer dodges" },
+  { id: "blast", group: "Combat", name: "Focused Blast", cost: 1, desc: "Charged blasts crack heavy terrain.", unlocks: "Comet Beam and rockslide routes" },
+  { id: "guard", group: "Combat", name: "Iron Guard", cost: 1, desc: "Guard reduces more damage.", unlocks: "Ground Quake and stronger defense" },
+  { id: "loot", group: "Exploration", name: "Scavenger Sense", cost: 1, desc: "Rare loot glints on the map.", unlocks: "Better drops and visible caches" },
+  { id: "sparring", group: "Training", name: "Sparring Focus", cost: 1, desc: "Training and sparring rewards grant a small bonus.", unlocks: "Faster growth from mentors" },
+  { id: "weather", group: "Exploration", name: "Storm Reader", cost: 2, desc: "Weather penalties become smaller.", unlocks: "Safer storm and flight routes" },
+  { id: "hidden", group: "Exploration", name: "Quiet Pulse", cost: 2, desc: "Reveals hidden technique shrines.", unlocks: "Quiet Pulse and secret mentors" },
+  { id: "form", group: "Training", name: "Aura Mastery", cost: 2, desc: "Forms drain slower.", unlocks: "Longer transformations" },
 ];
 
 const techniques = [
@@ -296,6 +299,11 @@ const combatStatsDefaults = {
   perfectGuards: 0,
   cleanDodges: 0,
   flowBonuses: 0,
+};
+
+const brainTrainingDefaults = {
+  bestScore: 0,
+  completed: 0,
 };
 
 const zones = {
@@ -555,6 +563,7 @@ addEventListener("keydown", (e) => {
   setActiveInput("keyboard");
   if (!keys.has(e.key)) pressed.add(e.key);
   keys.add(e.key);
+  if (e.key === "Escape") closeMenu();
   unlockAudio();
 });
 
@@ -581,20 +590,41 @@ addEventListener("gamepaddisconnected", (e) => {
   }
 });
 
-document.getElementById("newGameBtn").addEventListener("click", startNewGame);
-document.getElementById("saveBtn").addEventListener("click", saveGame);
-document.getElementById("loadBtn").addEventListener("click", loadGame);
-document.getElementById("exportBtn").addEventListener("click", showExportSave);
-document.getElementById("importBtn").addEventListener("click", showImportSave);
-document.getElementById("skillsBtn").addEventListener("click", showSkills);
-document.getElementById("formsBtn").addEventListener("click", showForms);
-document.getElementById("audioBtn").addEventListener("click", showAudioSettings);
-document.getElementById("inventoryBtn").addEventListener("click", showInventory);
-document.getElementById("questBtn").addEventListener("click", showQuestLog);
-document.getElementById("codexBtn").addEventListener("click", showCodex);
+const menuBtn = document.getElementById("menuBtn");
+const menuItems = document.getElementById("menuItems");
+menuBtn.addEventListener("click", toggleMenu);
+document.getElementById("newGameBtn").addEventListener("click", () => menuAction(startNewGame));
+document.getElementById("saveBtn").addEventListener("click", () => menuAction(saveGame));
+document.getElementById("loadBtn").addEventListener("click", () => menuAction(loadGame));
+document.getElementById("exportBtn").addEventListener("click", () => menuAction(showExportSave));
+document.getElementById("importBtn").addEventListener("click", () => menuAction(showImportSave));
+document.getElementById("skillsBtn").addEventListener("click", () => menuAction(showSkills));
+document.getElementById("formsBtn").addEventListener("click", () => menuAction(showForms));
+document.getElementById("audioBtn").addEventListener("click", () => menuAction(showAudioSettings));
+document.getElementById("inventoryBtn").addEventListener("click", () => menuAction(showInventory));
+document.getElementById("questBtn").addEventListener("click", () => menuAction(showQuestLog));
+document.getElementById("codexBtn").addEventListener("click", () => menuAction(showCodex));
+document.getElementById("controlsBtn").addEventListener("click", () => menuAction(showControls));
+ui.questTracker.addEventListener("click", showQuestLog);
 
 showStartScreen();
 requestAnimationFrame(loop);
+
+function toggleMenu() {
+  const open = menuItems.hidden;
+  menuItems.hidden = !open;
+  menuBtn.setAttribute("aria-expanded", String(open));
+}
+
+function closeMenu() {
+  menuItems.hidden = true;
+  menuBtn.setAttribute("aria-expanded", "false");
+}
+
+function menuAction(action) {
+  closeMenu();
+  action();
+}
 
 function loop(now) {
   const dt = Math.min(0.05, (now - lastTime) / 1000);
@@ -762,6 +792,9 @@ function currentQuestArc() {
 }
 
 function currentQuestTarget() {
+  if (state.activeObjective >= objectives.length) {
+    return { zone: state.zone, x: state.player.x, y: state.player.y, label: "Campaign complete", action: "Explore the postgame rift and master your fighter." };
+  }
   const openingTarget = openingArcTarget();
   if (openingTarget) {
     return {
@@ -828,6 +861,21 @@ function questCompassLine() {
   }
   const steps = Math.round(Math.hypot(target.x - state.player.x, target.y - state.player.y));
   return `Compass: ${target.label}, ${steps} tile${steps === 1 ? "" : "s"} away. ${target.action} Arc: ${arc.name}.`;
+}
+
+function questDirection(target) {
+  const dx = target.x - state.player.x;
+  const dy = target.y - state.player.y;
+  if (Math.hypot(dx, dy) < 1.5) return "Here";
+  const angle = Math.atan2(dy, dx);
+  const directions = ["East", "Southeast", "South", "Southwest", "West", "Northwest", "North", "Northeast"];
+  return directions[Math.round(angle / (Math.PI / 4) + 8) % 8];
+}
+
+function questArcProgress(arc = currentQuestArc()) {
+  const total = arc.end - arc.start + 1;
+  const complete = [...state.completed].filter((index) => index >= arc.start && index <= arc.end).length;
+  return { complete, total, percent: Math.round((complete / total) * 100) };
 }
 
 function finalRouteStatus() {
@@ -976,6 +1024,7 @@ function talk(npc) {
     ensureOpeningArcFlags();
     state.flags.openingArc.metMira = true;
   }
+  if (npc.id === "sparring-coach") return startBrainTraining(npc);
   if (npc.role === "mentor" || npc.role === "training" || npc.role === "hidden") train(npc);
   if (npc.role === "shop") showShop(npc);
   if (npc.role === "branch") chooseBranch();
@@ -1846,7 +1895,6 @@ function showStartScreen() {
     <div class="grid">
       <button class="choice" data-start="continue" ${hasSave ? "" : "disabled"}>Continue<br><span class="tiny">${hasSave ? "Load your saved fighter" : "No save found"}</span></button>
       <button class="choice" data-start="new">New Game<br><span class="tiny">Reset the world and create a fighter</span></button>
-      <button class="choice" data-start="controls">Controls<br><span class="tiny">View keyboard and controller basics</span></button>
     </div>`);
   ui.modalBody.querySelectorAll("[data-start]").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -1855,7 +1903,6 @@ function showStartScreen() {
         ui.modal.close();
       }
       if (btn.dataset.start === "new") startNewGame();
-      if (btn.dataset.start === "controls") showControls();
     });
   });
 }
@@ -1951,10 +1998,39 @@ function signed(value) {
   return value > 0 ? `+${value}` : String(value);
 }
 
+function recommendedSkillId() {
+  const priorities = state.activeObjective <= 10
+    ? ["blast", "dash", "guard", "sparring"]
+    : state.activeObjective <= 23
+      ? ["hidden", "weather", "guard", "loot"]
+      : ["form", "weather", "loot", "sparring"];
+  return priorities.find((id) => !state.player.skills.includes(id)) || skillTree.find((skill) => !state.player.skills.includes(skill.id))?.id;
+}
+
 function showSkills() {
-  openModal("Skill Tree", `<p>Skill points: ${state.player.skillPoints}</p><div class="grid">
-    ${skillTree.map((s) => `<button class="choice" data-skill="${s.id}" ${state.player.skills.includes(s.id) ? "disabled" : ""}>${s.name}<br><span class="tiny">${s.cost} point${s.cost > 1 ? "s" : ""}. ${s.desc}</span></button>`).join("")}
-  </div>`);
+  openModal("Skills", "");
+  renderSkillsModal();
+}
+
+function renderSkillsModal() {
+  const recommended = recommendedSkillId();
+  const groups = [...new Set(skillTree.map((skill) => skill.group))];
+  const recommendation = skillTree.find((skill) => skill.id === recommended);
+  ui.modalBody.innerHTML = `<div class="modal-summary">
+      <div><span class="eyebrow">Available</span><strong>${state.player.skillPoints} skill point${state.player.skillPoints === 1 ? "" : "s"}</strong></div>
+      <p>${recommendation ? `Recommended for this route: <b>${recommendation.name}</b>` : "Every skill is unlocked."}</p>
+    </div>
+    ${groups.map((group) => `<section class="skill-group"><h3>${group}</h3><div class="skill-grid">
+      ${skillTree.filter((skill) => skill.group === group).map((skill) => {
+        const owned = state.player.skills.includes(skill.id);
+        const affordable = state.player.skillPoints >= skill.cost;
+        const status = owned ? "Owned" : affordable ? `${skill.cost} pt` : `Need ${skill.cost} pt${skill.cost === 1 ? "" : "s"}`;
+        return `<button class="skill-card${skill.id === recommended ? " recommended" : ""}${owned ? " owned" : ""}" data-skill="${skill.id}" ${owned || !affordable ? "disabled" : ""}>
+          <span class="skill-card-head"><b>${skill.name}</b><i>${status}</i></span>
+          <span>${skill.desc}</span><small>${skill.unlocks}</small>
+        </button>`;
+      }).join("")}
+    </div></section>`).join("")}`;
   ui.modalBody.querySelectorAll("[data-skill]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const skill = skillTree.find((s) => s.id === btn.dataset.skill);
@@ -1963,7 +2039,9 @@ function showSkills() {
       state.player.skills.push(skill.id);
       log(`Unlocked ${skill.name}.`);
       sfx("skill");
-      ui.modal.close();
+      persist();
+      updateHud();
+      renderSkillsModal();
     });
   });
 }
@@ -2021,31 +2099,36 @@ function showInventory() {
 
 function showQuestLog() {
   const done = [...state.completed].sort((a, b) => a - b);
-  const next = objectives.slice(state.activeObjective, state.activeObjective + 8);
+  const next = objectives.slice(state.activeObjective, state.activeObjective + 4);
   const currentArc = currentQuestArc();
   const waypoint = currentQuestWaypoint();
-  openModal("Quest Log", `<p>Branch: ${state.branch}. Completed ${done.length}/${objectives.length} objectives.</p>
-    <p>${questCompassLine()}</p>
-    <p class="tiny">Next action: ${waypoint.action}</p>
-    <p>${finalRouteStatus()}</p>
-    <h3>${currentArc.name}</h3>
+  const target = currentQuestTarget();
+  const steps = Math.round(Math.hypot(waypoint.x - state.player.x, waypoint.y - state.player.y));
+  const progress = questArcProgress(currentArc);
+  openModal("Quests", `<div class="quest-current">
+      <span class="eyebrow">Objective ${Math.min(state.activeObjective + 1, objectives.length)} of ${objectives.length}</span>
+      <h3>${objectives[state.activeObjective] || "Campaign complete"}</h3>
+      <p>${waypoint.action}</p>
+      <div class="quest-route"><b>${target.zone === state.zone ? questDirection(target) : questDirection(waypoint)}</b><span>${waypoint.label} · ${steps} tile${steps === 1 ? "" : "s"} away</span></div>
+    </div>
+    <div class="quest-arc-head"><div><span class="eyebrow">Current arc</span><strong>${currentArc.name}</strong></div><b>${progress.complete}/${progress.total}</b></div>
+    <div class="progress-track"><i style="width:${progress.percent}%"></i></div>
     <p class="tiny">${currentArc.summary}</p>
-    ${next.map((o, i) => {
+    <div class="quest-list">${next.map((o, i) => {
       const index = state.activeObjective + i;
-      const target = objectiveTargets[index];
-      const detail = target ? `${zones[target.zone]?.name || target.zone}: ${target.action}` : currentArc.summary;
-      return `<p>${index + 1}. ${o}<br><span class="tiny">${detail}</span></p>`;
-    }).join("")}
+      const objectiveTarget = objectiveTargets[index];
+      const detail = objectiveTarget ? `${zones[objectiveTarget.zone]?.name || objectiveTarget.zone}: ${objectiveTarget.action}` : currentArc.summary;
+      return `<div class="quest-row${i === 0 ? " active" : ""}"><b>${index + 1}</b><p>${o}<span>${detail}</span></p></div>`;
+    }).join("")}</div>
+    <p class="route-status">Branch: ${state.branch}. ${finalRouteStatus()}</p>
     <h3>Campaign Arcs</h3>
-    <div class="grid">
+    <div class="arc-grid">
       ${questArcs.map((arc) => {
         const total = arc.end - arc.start + 1;
         const complete = done.filter((index) => index >= arc.start && index <= arc.end).length;
-        return `<p>${arc.name}<br><span class="tiny">${complete}/${total}. ${arc.summary}</span></p>`;
+        return `<div class="arc-card${arc.name === currentArc.name ? " current" : ""}"><b>${arc.name}</b><span>${complete}/${total}</span><i><b style="width:${Math.round((complete / total) * 100)}%"></b></i></div>`;
       }).join("")}
-    </div>
-    <h3>Completed</h3>
-    <p class="tiny">${done.slice(-18).map((i) => objectives[i]).join(" | ") || "None yet"}</p>`);
+    </div>`);
 }
 
 function showCodex() {
@@ -2064,6 +2147,7 @@ function ensureRuntimeFlags() {
   state.audioSettings = { master: 0.18, music: 0.55, sfx: 0.9, weather: 0.55, ...(state.audioSettings || {}) };
   ensureOpeningArcFlags();
   ensureCombatStats();
+  ensureBrainTrainingStats();
 }
 
 function ensureOpeningArcFlags() {
@@ -2076,6 +2160,11 @@ function ensureOpeningArcFlags() {
 function ensureCombatStats() {
   state.flags ||= {};
   state.flags.combatStats = { ...combatStatsDefaults, ...(state.flags.combatStats || {}) };
+}
+
+function ensureBrainTrainingStats() {
+  state.flags ||= {};
+  state.flags.brainTraining = { ...brainTrainingDefaults, ...(state.flags.brainTraining || {}) };
 }
 
 function applyItem(item) {
@@ -2105,6 +2194,15 @@ function startAuraForge() {
     <canvas id="forgeCanvas" width="320" height="180"></canvas>`);
 }
 
+function startBrainTraining(npc = { name: "Toma" }) {
+  const directions = ["up", "right", "down", "left"];
+  const sequence = Array.from({ length: 8 }, () => state.rng.pick(directions));
+  minigame = { type: "brain", npc: npc.name, sequence, index: 0, score: 0, misses: 0, pulse: 0, lock: "" };
+  openModal("Brain Training", `<p>${npc.name} calls directions. Match the sequence with WASD, arrows, or the controller D-pad.</p>
+    <p class="tiny">Clean reads raise focus. Training while transformed adds form mastery.</p>
+    <canvas id="brainCanvas" width="320" height="180"></canvas>`);
+}
+
 function updateMinigame(dt) {
   if (!minigame) return;
   if (minigame.type === "forge") {
@@ -2125,6 +2223,54 @@ function updateMinigame(dt) {
     }
     drawForge();
   }
+  if (minigame?.type === "brain") {
+    minigame.pulse += dt;
+    const direction = brainInputDirection();
+    if (direction && direction !== minigame.lock) {
+      minigame.lock = direction;
+      const expected = minigame.sequence[minigame.index];
+      if (direction === expected) {
+        minigame.score += 10 + Math.max(0, 4 - minigame.misses);
+        minigame.index++;
+        sfx("success");
+      } else {
+        minigame.misses++;
+        minigame.score = Math.max(0, minigame.score - 4);
+        sfx("fail");
+      }
+      if (minigame.index >= minigame.sequence.length || minigame.misses >= 4) {
+        finishBrainTraining();
+        return;
+      }
+    }
+    if (!direction) minigame.lock = "";
+    drawBrainTraining();
+  }
+}
+
+function brainInputDirection() {
+  if (pressed.has("ArrowUp") || pressed.has("w") || gamepadPressed("padUp")) return "up";
+  if (pressed.has("ArrowRight") || pressed.has("d") || gamepadPressed("padRight")) return "right";
+  if (pressed.has("ArrowDown") || pressed.has("s") || gamepadPressed("padDown")) return "down";
+  if (pressed.has("ArrowLeft") || pressed.has("a") || gamepadPressed("padLeft")) return "left";
+  return "";
+}
+
+function finishBrainTraining() {
+  ensureBrainTrainingStats();
+  const score = minigame.score;
+  const clean = minigame.misses === 0 && minigame.index >= minigame.sequence.length;
+  state.flags.brainTraining.completed++;
+  state.flags.brainTraining.bestScore = Math.max(state.flags.brainTraining.bestScore, score);
+  grantXp(clean ? 18 : 10, "training");
+  state.player.focusStat = Math.min(2.4, state.player.focusStat + (clean ? 0.08 : 0.03));
+  state.player.sp = Math.min(state.player.maxSp, state.player.sp + 18);
+  if (state.player.form !== "Base") gainFormMastery(clean ? 3 : 1.2, "brain training");
+  completeObjective(3);
+  levelCheck();
+  log(`Brain Training complete: ${score} focus score. Best ${state.flags.brainTraining.bestScore}.`);
+  minigame = null;
+  ui.modal.close();
 }
 
 function drawForge() {
@@ -2151,6 +2297,36 @@ function drawForge() {
   g.fillText("56+ polished", 220, 18);
   g.fillStyle = "#ffd166";
   g.fillText("0-55 warm", 220, 34);
+}
+
+function drawBrainTraining() {
+  const c = document.getElementById("brainCanvas");
+  if (!c) return;
+  const g = c.getContext("2d");
+  const expected = minigame.sequence[minigame.index] || "done";
+  const labels = { up: "^", right: ">", down: "v", left: "<", done: "*" };
+  g.fillStyle = "#090d12";
+  g.fillRect(0, 0, c.width, c.height);
+  g.fillStyle = "rgba(98, 214, 255, 0.12)";
+  g.fillRect(42, 34, 236, 112);
+  g.strokeStyle = state.player.aura;
+  g.lineWidth = 3;
+  g.strokeRect(42, 34, 236, 112);
+  g.fillStyle = "#ffd166";
+  g.font = "bold 48px sans-serif";
+  g.textAlign = "center";
+  g.fillText(labels[expected], 160, 105 + Math.sin(minigame.pulse * 7) * 2);
+  g.font = "12px sans-serif";
+  g.fillStyle = "#f4f7fb";
+  g.fillText(`Step ${Math.min(minigame.index + 1, minigame.sequence.length)}/${minigame.sequence.length}`, 160, 24);
+  g.textAlign = "left";
+  g.fillText(`Score ${minigame.score}`, 12, 166);
+  g.fillStyle = minigame.misses ? "#ff5a66" : "#64e690";
+  g.fillText(`Misses ${minigame.misses}/4`, 232, 166);
+  g.textAlign = "center";
+  g.fillStyle = "#aab7c7";
+  g.fillText(minigame.sequence.slice(minigame.index, minigame.index + 4).map((d) => labels[d]).join("  "), 160, 137);
+  g.textAlign = "left";
 }
 
 function openModal(title, html) {
@@ -2531,9 +2707,55 @@ function updateHud() {
   ui.formText.textContent = `${p.form} R${getCurrentFormMasteryRank()}`;
   ui.moneyText.textContent = `${p.money}c`;
   ensureRuntimeFlags();
+  updateQuestTracker();
+  updateActionBar();
+  updateTechniqueBar();
+}
+
+let actionBarSignature = "";
+let techniqueBarSignature = "";
+let questTrackerSignature = "";
+
+function updateActionBar() {
   const inputLabel = activeInput === "controller" ? "Controller" : "Keyboard";
+  const markup = `<h3>Actions <span>${inputLabel}</span></h3>${actionSlots().map(actionSlotMarkup).join("")}`;
+  const signature = `${activeInput}|${markup}`;
+  if (signature === actionBarSignature) return;
+  actionBarSignature = signature;
   ui.actionBar.dataset.input = activeInput;
-  ui.actionBar.innerHTML = `<h3>Actions <span>${inputLabel}</span></h3>${actionSlots().map(actionSlotMarkup).join("")}`;
+  ui.actionBar.innerHTML = markup;
+}
+
+function updateTechniqueBar() {
+  const slots = techniques.map((tech, index) => {
+    const unlocked = !tech.requires || state.player.skills.includes(tech.requires);
+    const control = activeInput === "controller" ? ["RB", "LB", "Back", "RS"][index] : tech.key;
+    const detail = unlocked ? `${tech.sp} SP` : `Needs ${skillName(tech.requires)}`;
+    return `<div class="technique-slot${unlocked ? "" : " locked"}"><b>${control}</b><span>${tech.name}<small>${detail}</small></span></div>`;
+  }).join("");
+  const signature = `${activeInput}|${state.player.skills.join(",")}|${slots}`;
+  if (signature === techniqueBarSignature) return;
+  techniqueBarSignature = signature;
+  ui.techniqueBar.innerHTML = `<h3>Techniques <span>${activeInput === "controller" ? "Controller" : "Keys 1–4"}</span></h3><div>${slots}</div>`;
+}
+
+function updateQuestTracker() {
+  const arc = currentQuestArc();
+  const target = currentQuestTarget();
+  const waypoint = currentQuestWaypoint();
+  const localTarget = target.zone === state.zone ? target : waypoint;
+  const steps = Math.round(Math.hypot(localTarget.x - state.player.x, localTarget.y - state.player.y));
+  const progress = questArcProgress(arc);
+  const title = objectives[state.activeObjective] || "Campaign complete";
+  const markup = `<span class="quest-tracker-head"><b>${arc.name}</b><i>${progress.complete}/${progress.total}</i></span>
+    <strong>${title}</strong>
+    <span class="quest-tracker-route">${questDirection(localTarget)} · ${localTarget.label} · ${steps} tile${steps === 1 ? "" : "s"}</span>
+    <span class="quest-tracker-action">${localTarget.action}</span>
+    <i class="progress-track"><b style="width:${progress.percent}%"></b></i>`;
+  const signature = `${state.activeObjective}|${state.zone}|${Math.round(state.player.x)}|${Math.round(state.player.y)}|${progress.complete}`;
+  if (signature === questTrackerSignature) return;
+  questTrackerSignature = signature;
+  ui.questTracker.innerHTML = markup;
 }
 
 function actionSlots() {
@@ -2592,6 +2814,7 @@ function serializeSave() {
     rng: state.rng.snap(),
     completed: [...state.completed],
   };
+  delete serializable.log;
   return JSON.stringify(serializable, null, 2);
 }
 
@@ -2664,6 +2887,16 @@ function showImportSave() {
 function log(text) {
   state.log.push(text);
   if (state.log.length > 50) state.log.shift();
+  addToast(text);
+}
+
+function addToast(text) {
+  if (!ui.toastStack) return;
+  const toast = document.createElement("p");
+  toast.textContent = text;
+  ui.toastStack.appendChild(toast);
+  while (ui.toastStack.children.length > 4) ui.toastStack.firstElementChild.remove();
+  setTimeout(() => toast.remove(), 3200);
 }
 
 function dist(a, b) {

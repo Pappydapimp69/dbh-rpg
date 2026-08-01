@@ -34,6 +34,7 @@ http://localhost:4173
 - Transform: `F`
 - Techniques: `1`, `2`, `3`, `4`
 - Aura Forge minigame: `M`
+- Brain Training: talk to Toma in Metro Crater and match the direction sequence.
 - Controller actions: `A` interact/confirm, `X` strike, `B` blast, `Y` transform, `LB/RB/Back/RS` techniques, `LT` Aura Forge, `RT` dodge, `Start` quest log
 
 ## Built Features
@@ -48,6 +49,7 @@ http://localhost:4173
 - Transformation mastery with form ranks, drain scaling, species affinities, and a Forms screen.
 - Weather, day/night, branch choice, NPC availability, and 55-objective campaign track.
 - Focused side activity: Aura Forge for aura training and equipment upgrades.
+- Mental training drill through Toma that rewards focus, XP, spirit recovery, and form mastery when transformed.
 - Removed standalone collectible tactics and courier minigames so the prototype stays focused on quests, training, combat, forms, and traversal.
 - Procedural sound effects and location/combat music.
 - Deterministic saved RNG state through `{ seed, count }`.

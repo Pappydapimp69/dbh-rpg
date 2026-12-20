@@ -644,19 +644,19 @@ function loop(now) {
 
 function pollGamepad() {
   const pads = navigator.getGamepads ? navigator.getGamepads() : [];
-  const pad = gamepad.index !== null ? pads[gamepad.index] : [...pads].find(Boolean);
+  const pad = (gamepad.index !== null ? pads[gamepad.index] : null) || [...pads].find(Boolean);
   gamepad.previous = new Set(gamepad.current);
   gamepad.current.clear();
   gamepad.lx = 0;
   gamepad.ly = 0;
-  if (!pad) return;
+  if (!pad) { gamepad.index=null; gamepad.connected=false; gamepad.name=""; return; }
   gamepad.index = pad.index;
   gamepad.connected = true;
   gamepad.name = pad.id;
   const names = ["padA", "padB", "padX", "padY", "padLB", "padRB", "padLT", "padRT", "padBack", "padStart", "padLS", "padRS", "padUp", "padDown", "padLeft", "padRight"];
   let controllerInput = false;
   pad.buttons.forEach((button, index) => {
-    if (button.pressed && names[index]) {
+    if ((button.pressed || button.value > 0.5) && names[index]) {
       gamepad.current.add(names[index]);
       if (!gamepad.previous.has(names[index])) controllerInput = true;
     }
@@ -666,7 +666,14 @@ function pollGamepad() {
   const ly = pad.axes[1] || 0;
   gamepad.lx = Math.abs(lx) > dead ? lx : 0;
   gamepad.ly = Math.abs(ly) > dead ? ly : 0;
-  if (controllerInput || gamepad.lx || gamepad.ly) setActiveInput("controller");
+  const rx=pad.axes[2]||0, ry=pad.axes[3]||0;
+  if(ry < -0.5) gamepad.current.add("padCharge");
+  if(ry > 0.5) gamepad.current.add("padSuppress");
+  if(lx < -0.6) gamepad.current.add("stickLeft");
+  if(lx > 0.6) gamepad.current.add("stickRight");
+  if(ly < -0.6) gamepad.current.add("stickUp");
+  if(ly > 0.6) gamepad.current.add("stickDown");
+  if (controllerInput || gamepad.lx || gamepad.ly || Math.abs(rx)>dead || Math.abs(ry)>dead) setActiveInput("controller");
 }
 
 function setActiveInput(mode) {
@@ -975,11 +982,11 @@ function handleModalInput() {
   if (!buttons.length) return;
   const active = document.activeElement;
   let index = buttons.includes(active) ? buttons.indexOf(active) : 0;
-  if (gamepadPressed("padDown") || gamepadPressed("padRight")) {
+  if (gamepadPressed("padDown") || gamepadPressed("padRight") || gamepadPressed("stickDown") || gamepadPressed("stickRight")) {
     index = (index + 1) % buttons.length;
     buttons[index].focus();
   }
-  if (gamepadPressed("padUp") || gamepadPressed("padLeft")) {
+  if (gamepadPressed("padUp") || gamepadPressed("padLeft") || gamepadPressed("stickUp") || gamepadPressed("stickLeft")) {
     index = (index - 1 + buttons.length) % buttons.length;
     buttons[index].focus();
   }
@@ -1686,7 +1693,7 @@ function setPlayerForm(name) {
 
 function updateExpressedPower(dt) {
   const power = syncExpressedPower();
-  const direction = Number(keys.has("c")) - Number(keys.has("v"));
+  const direction = Number(keys.has("c") || gamepad.current.has("padCharge")) - Number(keys.has("v") || gamepad.current.has("padSuppress"));
   state.player.expressedPower = adjustPower(power, direction * power.maximum * dt * 0.5).current;
 }
 
@@ -1997,7 +2004,7 @@ function showCharacterCreator() {
     ${["#62d6ff", "#ffd166", "#64e690", "#ff5a66", "#b185ff", "#f4f7fb"].map((color) => `<button class="choice" data-aura="${color}" style="border-color:${color}">Aura<br><span class="tiny">${color}</span></button>`).join("")}
   </div>
   <button class="choice" type="button" data-begin-training="true">Begin Training<br><span class="tiny">Start in Mira's training yard with your current choices.</span></button>
-  <p class="tiny">Move with WASD/arrows or controller stick/D-pad. Space/A talks. E/LS uses species ability. J/X strikes. K/B blasts. L/LB guards. Shift/RT dodges. F/Y transforms.</p>`);
+  <p class="tiny">Move with WASD/arrows or controller stick/D-pad. Space/A talks. E/LS uses species ability. J/X strikes. K/B blasts. L/LB guards. Shift/RT dodges. F/Y transforms. C/V or right stick up/down charges/suppresses power. Start opens quests; LT opens forge.</p>`);
   const chosen = { species: state.player.speciesId, origin: state.player.origin, style: state.player.style, aura: state.player.aura };
   ui.modalBody.querySelectorAll("[data-species]").forEach((b) => b.addEventListener("click", () => {
     chosen.species = b.dataset.species;
@@ -2295,10 +2302,10 @@ function updateMinigame(dt) {
 }
 
 function brainInputDirection() {
-  if (pressed.has("ArrowUp") || pressed.has("w") || gamepadPressed("padUp")) return "up";
-  if (pressed.has("ArrowRight") || pressed.has("d") || gamepadPressed("padRight")) return "right";
-  if (pressed.has("ArrowDown") || pressed.has("s") || gamepadPressed("padDown")) return "down";
-  if (pressed.has("ArrowLeft") || pressed.has("a") || gamepadPressed("padLeft")) return "left";
+  if (pressed.has("ArrowUp") || pressed.has("w") || gamepadPressed("padUp") || gamepadPressed("stickUp")) return "up";
+  if (pressed.has("ArrowRight") || pressed.has("d") || gamepadPressed("padRight") || gamepadPressed("stickRight")) return "right";
+  if (pressed.has("ArrowDown") || pressed.has("s") || gamepadPressed("padDown") || gamepadPressed("stickDown")) return "down";
+  if (pressed.has("ArrowLeft") || pressed.has("a") || gamepadPressed("padLeft") || gamepadPressed("stickLeft")) return "left";
   return "";
 }
 

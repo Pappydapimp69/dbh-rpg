@@ -1,0 +1,1 @@
+Source mobs.dm. All twelve mapped NPC types have sprite references. Training bag reward arithmetic ported separately; not wired to preview. Original NPC interactions, movement, huge HP values, textual power values, timing and quest state remain pending. No invented sprite substitution; missing states show fallback. No browser test.

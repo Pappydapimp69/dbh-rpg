@@ -1,0 +1,75 @@
+{
+  "Trunks": {
+    "icon": "trunks.dmi",
+    "state": "norm",
+    "enemy": 2
+  },
+  "Prince_Vegeta": {
+    "icon": "vegeta.dmi",
+    "state": "super1",
+    "enemy": 2
+  },
+  "Dende": {
+    "icon": "Dende.dmi",
+    "enemy": 2
+  },
+  "player": {
+    "icon": "player.dmi"
+  },
+  "Corin": {
+    "icon": "corin.dmi"
+  },
+  "Blop": {
+    "icon": "blode-r.dmi"
+  },
+  "Kame": {
+    "icon": "kame2.dmi"
+  },
+  "Pbag": {
+    "icon": "pbag.dmi",
+    "enemy": 1,
+    "Hp": 1000000000,
+    "Def": 5000,
+    "Pl": 1000000001,
+    "t_exp": 12.5,
+    "die": 25
+  },
+  "Pbag2": {
+    "icon": "pbag.dmi",
+    "enemy": 1,
+    "Hp": 1000000000,
+    "Def": 5000,
+    "Pl": 1000000001,
+    "t_exp": 7.5,
+    "die": 15
+  },
+  "Pbag3": {
+    "icon": "pbag.dmi",
+    "state": "2",
+    "enemy": 1,
+    "t_exp": 1,
+    "die": 3
+  },
+  "Tiger_Bandit": {
+    "icon": "bobcat.dmi",
+    "enemy": 10,
+    "Hp": 100,
+    "Def": 20,
+    "Exp": 50,
+    "Pl": 800,
+    "zenni": 10
+  },
+  "Radditz": {
+    "icon": "radditz.dmi",
+    "enemy": 1,
+    "Pl": 1500,
+    "Hp": 900,
+    "Str": 60,
+    "Def": 60,
+    "KIA": 60,
+    "ss": 2,
+    "zenni": 1200,
+    "t_exp": 5,
+    "Exp": 800
+  }
+}

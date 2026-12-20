@@ -1,0 +1,2 @@
+export const baseMob={Pl:1000,MaxPl:1000,zenni:0,Str:10,Def:10,Hp:100,MaxHp:100,Exp:0,MaxExp:200,Ap:0,KIA:10,char:0,level:0,peace:0,kills:0,kaio:0,ss:0,uss:0,tfm:0,pup:0,ss1:0,ss2:0,ss3:0,ss4:0,speeding:0,no:0,nofly:0,land:0,it:0,gm:0,attack:0,enemy:0,rage:0,sword:0,blast:0,orb:1,pride:0,ultimate:0,IT:0,hbtc:0,radditz:0,vegeta:0,t_exp:0} as const;
+export function movementDelay(ss:number,uss:number){return ss===0?4:ss===1?(uss===1?5:3):ss===2?2:ss===3?1:ss===4?0:null;}

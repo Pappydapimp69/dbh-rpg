@@ -1,0 +1,621 @@
+{
+  "red_floor": {
+    "density": 0,
+    "icon": "black floor.dmi"
+  },
+  "Kami_Floor": {
+    "density": 0,
+    "icon": "ktile.dmi"
+  },
+  "k1": {
+    "density": 0,
+    "icon": "k1.dmi"
+  },
+  "k2": {
+    "density": 0,
+    "icon": "k2.dmi"
+  },
+  "k3": {
+    "density": 0,
+    "icon": "k3.dmi"
+  },
+  "k4": {
+    "density": 1,
+    "icon": "k4.dmi"
+  },
+  "k5": {
+    "density": 1,
+    "icon": "k5.dmi"
+  },
+  "k6": {
+    "density": 0,
+    "icon": "k6.dmi"
+  },
+  "k7": {
+    "density": 0,
+    "icon": "k7.dmi"
+  },
+  "k8": {
+    "density": 0,
+    "icon": "k8.dmi"
+  },
+  "k9": {
+    "density": 1,
+    "icon": "k9.dmi"
+  },
+  "k10": {
+    "density": 1,
+    "icon": "k10.dmi"
+  },
+  "k11": {
+    "density": 1,
+    "icon": "k11.dmi"
+  },
+  "k12": {
+    "density": 1,
+    "icon": "k12.dmi"
+  },
+  "k13": {
+    "density": 0,
+    "icon": "k13.dmi"
+  },
+  "k14": {
+    "density": 0,
+    "icon": "k14.dmi"
+  },
+  "k15": {
+    "density": 0,
+    "icon": "k15.dmi"
+  },
+  "k16": {
+    "density": 1,
+    "icon": "k16.dmi"
+  },
+  "k17": {
+    "density": 1,
+    "icon": "k17.dmi"
+  },
+  "k18": {
+    "density": 1,
+    "icon": "k18.dmi"
+  },
+  "k19": {
+    "density": 1,
+    "icon": "k19.dmi"
+  },
+  "k20": {
+    "density": 0,
+    "icon": "k20.dmi"
+  },
+  "k21": {
+    "density": 0,
+    "icon": "k21.dmi"
+  },
+  "k22": {
+    "density": 0,
+    "icon": "k22.dmi"
+  },
+  "k23": {
+    "density": 1,
+    "icon": "k23.dmi"
+  },
+  "k24": {
+    "density": 1,
+    "icon": "k24.dmi"
+  },
+  "k25": {
+    "density": 1,
+    "icon": "k25.dmi"
+  },
+  "k26": {
+    "density": 1,
+    "icon": "k26.dmi"
+  },
+  "k27": {
+    "density": 0,
+    "icon": "k27.dmi"
+  },
+  "k28": {
+    "density": 0,
+    "icon": "k28.dmi"
+  },
+  "k29": {
+    "density": 0,
+    "icon": "k29.dmi"
+  },
+  "k30": {
+    "density": 1,
+    "icon": "k30.dmi"
+  },
+  "k31": {
+    "density": 1,
+    "icon": "k31.dmi"
+  },
+  "k32": {
+    "density": 1,
+    "icon": "k32.dmi"
+  },
+  "k33": {
+    "density": 1,
+    "icon": "k33.dmi"
+  },
+  "k34": {
+    "density": 0,
+    "icon": "k34.dmi"
+  },
+  "k35": {
+    "density": 0,
+    "icon": "k35.dmi"
+  },
+  "k36": {
+    "density": 0,
+    "icon": "k36.dmi"
+  },
+  "k37": {
+    "density": 1,
+    "icon": "k37.dmi"
+  },
+  "k38": {
+    "density": 1,
+    "icon": "k38.dmi"
+  },
+  "k39": {
+    "density": 1,
+    "icon": "k39.dmi",
+    "layer": 8
+  },
+  "k40": {
+    "density": 1,
+    "icon": "k40.dmi",
+    "layer": 8
+  },
+  "k41": {
+    "density": 0,
+    "icon": "k41.dmi",
+    "layer": 8
+  },
+  "k42": {
+    "density": 0,
+    "icon": "k42.dmi",
+    "layer": 8
+  },
+  "k43": {
+    "density": 0,
+    "icon": "k43.dmi",
+    "layer": 8
+  },
+  "k44": {
+    "density": 1,
+    "icon": "k44.dmi",
+    "layer": 8
+  },
+  "k45": {
+    "density": 1,
+    "icon": "k45.dmi",
+    "layer": 8
+  },
+  "k46": {
+    "density": 1,
+    "icon": "k46.dmi",
+    "layer": 8
+  },
+  "k47": {
+    "density": 1,
+    "icon": "k47.dmi",
+    "layer": 8
+  },
+  "k48": {
+    "density": 0,
+    "icon": "k48.dmi",
+    "layer": 8
+  },
+  "k49": {
+    "density": 0,
+    "icon": "k49.dmi",
+    "layer": 8
+  },
+  "k50": {
+    "density": 0,
+    "icon": "k50.dmi",
+    "layer": 8
+  },
+  "k51": {
+    "density": 1,
+    "icon": "k51.dmi",
+    "layer": 8
+  },
+  "k52": {
+    "density": 1,
+    "icon": "k52.dmi",
+    "layer": 8
+  },
+  "k53": {
+    "density": 1,
+    "icon": "k53.dmi",
+    "layer": 8
+  },
+  "k54": {
+    "density": 1,
+    "icon": "k54.dmi",
+    "layer": 8
+  },
+  "k55": {
+    "density": 0,
+    "icon": "k55.dmi",
+    "layer": 8
+  },
+  "k56": {
+    "density": 0,
+    "icon": "k56.dmi",
+    "layer": 8
+  },
+  "k57": {
+    "density": 0,
+    "icon": "k57.dmi",
+    "layer": 8
+  },
+  "k58": {
+    "density": 1,
+    "icon": "k58.dmi",
+    "layer": 8
+  },
+  "k59": {
+    "density": 1,
+    "icon": "k59.dmi",
+    "layer": 8
+  },
+  "k60": {
+    "density": 1,
+    "icon": "k60.dmi"
+  },
+  "k61": {
+    "density": 1,
+    "icon": "k61.dmi"
+  },
+  "gray": {
+    "density": 0,
+    "icon": "gray.dmi"
+  },
+  "door1": {
+    "density": 1,
+    "icon": "door1.dmi"
+  },
+  "door2": {
+    "density": 0,
+    "icon": "door2.dmi",
+    "layer": 8
+  },
+  "clouds": {
+    "density": 1,
+    "icon": "clouds.dmi"
+  },
+  "Snake_Way": {
+    "density": 0,
+    "icon": "stone.dmi"
+  },
+  "King_Kais": {
+    "density": 0,
+    "icon": "kais.dmi"
+  },
+  "Speed_Limit": {
+    "density": 1,
+    "icon": "speed limit.dmi"
+  },
+  "pole": {
+    "density": 1,
+    "icon": "pole.dmi"
+  },
+  "grass": {
+    "density": 0,
+    "icon": "grass.dmi"
+  },
+  "grass2": {
+    "density": 0,
+    "icon": "grass.dmi",
+    "icon_state": "2"
+  },
+  "sand": {
+    "density": 0,
+    "icon": "sand.dmi"
+  },
+  "sand2": {
+    "density": 0,
+    "icon": "sand.dmi",
+    "icon_state": "2"
+  },
+  "sand3": {
+    "density": 0,
+    "icon": "sand.dmi",
+    "icon_state": "3"
+  },
+  "black": {
+    "density": 1,
+    "icon": "black.dmi"
+  },
+  "road": {
+    "density": 0,
+    "icon": "road.dmi"
+  },
+  "rock": {
+    "density": 1,
+    "icon": "rock.dmi"
+  },
+  "rock1": {
+    "density": 0,
+    "icon": "rock.dmi"
+  },
+  "tree1": {
+    "density": 1,
+    "icon": "tree.dmi",
+    "icon_state": "1"
+  },
+  "tree2": {
+    "density": 1,
+    "icon": "tree.dmi",
+    "icon_state": "2"
+  },
+  "tree3": {
+    "density": 1,
+    "icon": "tree.dmi",
+    "icon_state": "3"
+  },
+  "tree4": {
+    "density": 1,
+    "icon": "tree.dmi",
+    "icon_state": "4"
+  },
+  "tree5": {
+    "density": 0,
+    "icon": "tree.dmi",
+    "icon_state": "3"
+  },
+  "tree6": {
+    "density": 0,
+    "icon": "tree.dmi",
+    "icon_state": "4"
+  },
+  "tree7": {
+    "density": 0,
+    "icon": "tree.dmi",
+    "icon_state": "1"
+  },
+  "tree8": {
+    "density": 0,
+    "icon": "tree.dmi",
+    "icon_state": "2"
+  },
+  "kami_pole": {
+    "density": 0,
+    "icon": "kami pole.dmi"
+  },
+  "kami_pole2": {
+    "density": 1,
+    "icon": "kami pole.dmi"
+  },
+  "kami_pole3": {
+    "density": 0,
+    "icon": "kami pole.dmi",
+    "layer": 8
+  },
+  "h2_0": {
+    "density": 0,
+    "icon": "h2 0.dmi"
+  },
+  "h2_1": {
+    "density": 0,
+    "icon": "h2 1.dmi"
+  },
+  "h2_2": {
+    "density": 1,
+    "icon": "h2 2.dmi"
+  },
+  "h2_3": {
+    "density": 1,
+    "icon": "h2 3.dmi"
+  },
+  "water": {
+    "density": 1,
+    "icon": "water.dmi"
+  },
+  "water2": {
+    "density": 0,
+    "icon": "water.dmi"
+  },
+  "lo1": {
+    "density": 0,
+    "icon": "lo1.dmi"
+  },
+  "lo2": {
+    "density": 0,
+    "icon": "lo2.dmi"
+  },
+  "lo3": {
+    "density": 0,
+    "icon": "lo3.dmi"
+  },
+  "lo4": {
+    "density": 0,
+    "icon": "lo4.dmi"
+  },
+  "lo5": {
+    "density": 0,
+    "icon": "lo5.dmi"
+  },
+  "lo6": {
+    "density": 0,
+    "icon": "lo6.dmi"
+  },
+  "lo7": {
+    "density": 0,
+    "icon": "lo7.dmi"
+  },
+  "lo8": {
+    "density": 0,
+    "icon": "lo8.dmi"
+  },
+  "lo9": {
+    "density": 0,
+    "icon": "lo9.dmi"
+  },
+  "lo10": {
+    "density": 0,
+    "icon": "lo10.dmi"
+  },
+  "lo11": {
+    "density": 0,
+    "icon": "lo11.dmi"
+  },
+  "lo12": {
+    "density": 0,
+    "icon": "lo12.dmi"
+  },
+  "lo13": {
+    "density": 0,
+    "icon": "lo13.dmi"
+  },
+  "lo14": {
+    "density": 0,
+    "icon": "lo14.dmi"
+  },
+  "lo15": {
+    "density": 0,
+    "icon": "lo15.dmi"
+  },
+  "sky": {
+    "density": 1,
+    "icon": "sky.dmi"
+  },
+  "ladder1": {
+    "density": 0,
+    "icon": "ladder.dmi",
+    "icon_state": "1"
+  },
+  "ladder2": {
+    "density": 0,
+    "icon": "ladder.dmi",
+    "icon_state": "2"
+  },
+  "ladder3": {
+    "density": 0,
+    "icon": "ladder.dmi",
+    "icon_state": "3"
+  },
+  "dirt": {
+    "density": 0,
+    "icon": "dirt.dmi"
+  },
+  "spillar1": {
+    "density": 1,
+    "icon": "spillar1.dmi",
+    "name": "Snake Way"
+  },
+  "spillar2": {
+    "density": 1,
+    "icon": "spillar2.dmi",
+    "name": "Snake Way"
+  },
+  "canyon1": {
+    "density": 1,
+    "icon": "canyon1.dmi",
+    "name": "Canyon wall"
+  },
+  "canyon2": {
+    "density": 1,
+    "icon": "canyon2.dmi",
+    "name": "Canyon wall"
+  },
+  "canyonside1": {
+    "density": 0,
+    "icon": "canyon.dmi",
+    "icon_state": "3",
+    "name": "Canyon floor"
+  },
+  "canyonside2": {
+    "density": 0,
+    "icon": "canyon.dmi",
+    "icon_state": "4",
+    "name": "Canyon floor"
+  },
+  "canyonside3": {
+    "density": 1,
+    "icon": "canyon.dmi",
+    "icon_state": "3",
+    "name": "Canyon floor"
+  },
+  "canyonside4": {
+    "density": 1,
+    "icon": "canyon.dmi",
+    "icon_state": "4",
+    "name": "Canyon floor"
+  },
+  "canyonf": {
+    "density": 0,
+    "icon": "canyon.dmi",
+    "name": "Canyon floor"
+  },
+  "canyonf1": {
+    "density": 0,
+    "icon": "canyon.dmi",
+    "icon_state": "1",
+    "name": "Canyon floor"
+  },
+  "canyonf2": {
+    "density": 0,
+    "icon": "canyon.dmi",
+    "name": "Canyon floor",
+    "icon_state": "2"
+  },
+  "canyonf3": {
+    "density": 1,
+    "icon": "canyon.dmi",
+    "icon_state": "5",
+    "name": "Canyon floor"
+  },
+  "canyonf4": {
+    "density": 1,
+    "icon": "canyon.dmi",
+    "name": "Canyon floor",
+    "icon_state": "6"
+  },
+  "canyonr": {
+    "density": 1,
+    "icon": "canyonrock.dmi",
+    "name": "Canyon wall",
+    "icon_state": ""
+  },
+  "canyonr2": {
+    "density": 1,
+    "icon": "canyonrock.dmi",
+    "name": "Canyon wall",
+    "icon_state": "2"
+  },
+  "cave": {
+    "density": 0,
+    "icon": "cave.dmi",
+    "name": "Cave"
+  },
+  "crater1": {
+    "density": 0,
+    "icon": "crater.dmi",
+    "icon_state": "1",
+    "name": "Mysterious crater"
+  },
+  "crater2": {
+    "density": 0,
+    "icon": "crater.dmi",
+    "icon_state": "2",
+    "name": "Mysterious crater"
+  },
+  "crater3": {
+    "density": 0,
+    "icon": "crater.dmi",
+    "icon_state": "3",
+    "name": "Mysterious crater"
+  },
+  "crater4": {
+    "density": 0,
+    "icon": "crater.dmi",
+    "icon_state": "4",
+    "name": "Mysterious crater"
+  }
+}

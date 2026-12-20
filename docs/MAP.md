@@ -1,0 +1,1 @@
+Original world.dmp dictionary and grid blocks extracted; rows retain source order. Terrain properties extracted from Turfs.dm. All grid keys checked against dictionary. Stacked atoms retained as raw strings; collision, coordinate orientation and click behavior not yet implemented.

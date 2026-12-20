@@ -1,0 +1,2 @@
+# World runtime
+Grid lookup, terrain density, bounded tile movement and mob/object placement enumeration. Source rows interpreted north-to-south (BYOND coordinate convention; reference runtime verification pending). Stacked dense turf blocks movement provisionally. NPC/object density, area hooks, teleport clicks, sprite rendering and live instantiation pending. Data audit: 36,000 cells, 10,475 with dense terrain, zero missing named turf definitions, 45 mob placements. Ellis map analysis timed out; no result used.

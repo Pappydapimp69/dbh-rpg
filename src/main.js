@@ -1,3 +1,4 @@
+import { physicalDamage, kiDamage, kiCost } from "./combatMath.js";
 import { powerState, adjustPower } from "./powerState.js";
 import { baseStats, characterSpecies, getSpeciesById } from "./characterCreation.js";
 import { forms, getFormMasteryRank, nextFormMasteryTarget } from "./formMastery.js";
@@ -1122,6 +1123,12 @@ function applyBranchBonus() {
   }
 }
 
+// Until enemies receive authored combat stats, retain neutral physical defense
+// and use their attack rating as a provisional power estimate.
+function playerPhysicalDamage(base, target) {
+  return physicalDamage(base * forms[state.player.form].power, target.defense ?? 4);
+}
+
 function strike() {
   const target = nearestEnemy(1.8);
   if (!target) {
@@ -1130,7 +1137,7 @@ function strike() {
     return;
   }
   sfx("swing");
-  hitEnemy(target, 10 * forms[state.player.form].power);
+  hitEnemy(target, playerPhysicalDamage(10, target));
 }
 
 function blast() {
@@ -1142,9 +1149,14 @@ function blast() {
     log("No target for the blast.");
     return;
   }
+  const power = syncExpressedPower();
+  const spend = kiCost(power.maximum);
+  if (power.current < spend) return log("Charge your power before blasting.");
   state.player.sp -= cost;
+  state.player.expressedPower = adjustPower(power, -spend).current;
   sfx("blast");
-  if (target) hitEnemy(target, 16 * forms[state.player.form].power);
+  if (target) hitEnemy(target, kiDamage(240 * forms[state.player.form].power,
+    state.player.expressedPower, target.expressedPower ?? Math.max(1, target.atk / 5)));
   if (breakable) damageDestructible(breakable, state.player.skills.includes("blast") ? 3 : 2);
   completeObjective(4);
 }
@@ -1339,7 +1351,7 @@ function updateEncounter(dt) {
   if (encounter.comboTimer === 0) encounter.combo = 0;
   updateEncounterPhase(e);
   encounter.timer += dt;
-  if (actionPressed("strike")) hitEnemy(e, 13 * forms[state.player.form].power);
+  if (actionPressed("strike")) hitEnemy(e, playerPhysicalDamage(13, e));
   if (actionPressed("blast")) blast();
   if (actionPressed("guard")) guard();
   if (actionPressed("dodge")) dodge();

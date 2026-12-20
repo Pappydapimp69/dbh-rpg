@@ -1,3 +1,4 @@
+import { loadLegacyCharacter, trackLegacyMovement, legacyAction, drawLegacyCharacter } from "./legacyCharacter.js";
 import { loadLegacyTerrain, drawLegacyTerrain } from "./legacyTerrain.js";
 import { physicalDamage, kiDamage, kiCost } from "./combatMath.js";
 import { powerState, adjustPower } from "./powerState.js";
@@ -8,6 +9,7 @@ const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
 ctx.imageSmoothingEnabled = false;
 loadLegacyTerrain();
+loadLegacyCharacter();
 
 const ui = {
   zoneName: document.getElementById("zoneName"),
@@ -713,6 +715,7 @@ function updateExploration(dt) {
     p.px = oldX;
     p.py = oldY;
   }
+  trackLegacyMovement(p.px - oldX, p.py - oldY);
   trackOpeningMovement(Math.hypot(p.px - oldX, p.py - oldY));
   p.x = pixelToTile(p.px);
   p.y = pixelToTile(p.py);
@@ -1138,6 +1141,7 @@ function strike() {
     sfx("swing");
     return;
   }
+  legacyAction("punch");
   sfx("swing");
   hitEnemy(target, playerPhysicalDamage(10, target));
 }
@@ -2486,12 +2490,14 @@ function drawPlayer() {
   ctx.beginPath();
   ctx.arc(x, y + bob, p.form === "Base" ? 14 : 20 + Math.sin(performance.now() / 90) * 2, 0, Math.PI * 2);
   ctx.stroke();
+  if (!drawLegacyCharacter(ctx, p, x, y + bob, flying)) {
   ctx.fillStyle = "#f0c49a";
   ctx.fillRect(x - 7, y - 14 + bob, 14, 14);
   ctx.fillStyle = p.aura;
   ctx.fillRect(x - 10, y + bob, 20, 16);
   ctx.fillStyle = "#141820";
   ctx.fillRect(x - 9, y - 18 + bob, 18, 5);
+  }
   if (flying) {
     ctx.strokeStyle = "rgba(255,255,255,0.55)";
     ctx.beginPath();

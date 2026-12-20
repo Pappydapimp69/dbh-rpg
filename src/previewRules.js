@@ -6,3 +6,7 @@ export function train(a,b,kind,roll){if(b.broken)return false;const h=roll(kind=
 
 export function strike(a,b){if(b.enemy===2)return "Protected";if(b.enemy>1)return "Ignored by original attack rule";if(!b.Def)return "Unresolved defense";const damage=Math.floor(a.Str/(b.Def/4));b.Hp-=damage;const gain=b.t_exp??0;a.Exp+=gain;a.Pl+=gain;a.MaxPl+=gain;level(a);if(b.Hp<=0){b.Hp=b.MaxHp;a.kills=(a.kills??0)+1;b.relocated=true;}return "Damage "+damage;}
 export function toggleKaioken(a){if(a.ss)return false;const f=a.kaio?.5:2;for(const k of ["Str","Def","MaxPl","KIA"])a[k]=Math.floor(a[k]*f);a.kaio=!a.kaio;a.Pl=Math.min(a.Pl,a.MaxPl);return true;}
+
+export function ability(a,name){a.abilities??=[];if(!a.abilities.includes(name))a.abilities.push(name);}
+export function ascend(a){if(a.level<250||![1,3,4].includes(a.char)||a.kaio||a.rage||a.Pl<10)return false;const f=a.ss?.25:4;for(const k of ["Str","Def","MaxPl","KIA"])a[k]=a.ss?Math.floor(a[k]*f):a[k]*f;a.ss=a.ss?0:1;a.Pl=Math.min(a.Pl,a.MaxPl);return true;}
+export function transformedKi(a,b){if(a.ss!==1||a.Pl<2||b.enemy===2||typeof b.Pl!=="number")return null;a.Pl-=2;const d=b.Pl-a.Pl,div=d<0?15:d<10000?20:d<50000?30:d<100000?60:d<200000?150:0;if(!div)return 0;const damage=Math.floor(a.KIA/div);b.Hp-=damage;return damage;}

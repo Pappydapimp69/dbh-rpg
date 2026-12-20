@@ -11,7 +11,7 @@ from PIL import Image
 
 DIRECTIONS = ["south", "north", "east", "west", "southeast", "southwest", "northeast", "northwest"]
 
-def decode(data):
+def decode(data, compatibility=False):
     pos = 0
     def take(n):
         nonlocal pos
@@ -32,6 +32,9 @@ def decode(data):
         r,b,g = take(3)
         palette.append((r,g,b,255 if i else 0))
     bits = max(1,(colors-1).bit_length())
+    if compatibility and colors == 49:
+        palette.extend([(255,0,255,255)] * 3)
+    palette_limit = len(palette)
     count, = read("H")
     states, images = [], []
     for _ in range(count):
@@ -56,7 +59,7 @@ def decode(data):
                 pixels = []
                 for j,n in enumerate(lengths):
                     index = (value >> (total-(j+1)*bits)) & ((1<<bits)-1)
-                    if index >= colors:
+                    if index >= palette_limit:
                         raise ValueError("palette index out of range")
                     pixels.extend([palette[index]]*n)
                 image = Image.new("RGBA",(32,32))
@@ -75,7 +78,16 @@ def decode(data):
     return states, images
 
 def convert(source, destination):
-    states, images = decode(source.read_bytes())
+    data = source.read_bytes()
+    try:
+        states, images = decode(data)
+        mode = 'strict'
+    except ValueError as exc:
+        if str(exc) != 'palette index out of range':
+            raise
+        states, images = decode(data, compatibility=True)
+        mode = 'compatibility-52'
+        print('WARNING: compatibility palette uses magenta for unknown colors', source)
     columns = min(16,max(1,len(images)))
     sheet = Image.new("RGBA",(columns*32,max(1,(len(images)+columns-1)//columns)*32))
     for i,image in enumerate(images):
@@ -86,7 +98,7 @@ def convert(source, destination):
             tile.update(x=(i%columns)*32,y=(i//columns)*32)
     destination.parent.mkdir(parents=True,exist_ok=True)
     sheet.save(str(destination)+".png")
-    Path(str(destination)+".json").write_text(json.dumps(dict(width=32,height=32,states=states),indent=2),encoding="utf-8")
+    Path(str(destination)+".json").write_text(json.dumps(dict(width=32,height=32,decode_mode=mode,states=states),indent=2),encoding="utf-8")
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)

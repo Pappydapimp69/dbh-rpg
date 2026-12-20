@@ -11,7 +11,7 @@ from PIL import Image
 
 DIRECTIONS = ["south", "north", "east", "west", "southeast", "southwest", "northeast", "northwest"]
 
-def decode(data, compatibility=False):
+def decode(data, compatibility=0):
     pos = 0
     def take(n):
         nonlocal pos
@@ -32,8 +32,8 @@ def decode(data, compatibility=False):
         r,b,g = take(3)
         palette.append((r,g,b,255 if i else 0))
     bits = max(1,(colors-1).bit_length())
-    if compatibility and colors == 49:
-        palette.extend([(255,0,255,255)] * 3)
+    if compatibility in (52, 64) and colors == 49:
+        palette.extend([(255,0,255,255)] * (compatibility-colors))
     palette_limit = len(palette)
     count, = read("H")
     states, images = [], []
@@ -85,8 +85,14 @@ def convert(source, destination):
     except ValueError as exc:
         if str(exc) != 'palette index out of range':
             raise
-        states, images = decode(data, compatibility=True)
-        mode = 'compatibility-52'
+        try:
+            states, images = decode(data, compatibility=52)
+            mode = 'compatibility-52'
+        except ValueError as fallback_exc:
+            if str(fallback_exc) != 'palette index out of range':
+                raise
+            states, images = decode(data, compatibility=64)
+            mode = 'compatibility-64'
         print('WARNING: compatibility palette uses magenta for unknown colors', source)
     columns = min(16,max(1,len(images)))
     sheet = Image.new("RGBA",(columns*32,max(1,(len(images)+columns-1)//columns)*32))

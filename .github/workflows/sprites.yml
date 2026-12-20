@@ -1,0 +1,32 @@
+name: Extract original sprites
+on:
+  push:
+    branches: [port-only]
+    paths: ['original/sprites.zip', '.github/workflows/sprites.yml']
+permissions:
+  contents: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python - <<'PY'
+          import zipfile, pathlib, json
+          out=pathlib.Path('assets/sprites')
+          out.mkdir(parents=True,exist_ok=True)
+          with zipfile.ZipFile('original/sprites.zip') as z:
+              for n in z.namelist():
+                  p=pathlib.Path(n)
+                  if p.suffix.lower() in ('.png','.json'):
+                      (out/p.name).write_bytes(z.read(n))
+          png=list(out.glob('*.png'))
+          assert len(png)==161
+          for p in png:
+              assert p.read_bytes().startswith(b'\x89PNG\r\n\x1a\n')
+              json.loads(p.with_suffix('.json').read_text())
+          PY
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add assets/sprites
+          git diff --cached --quiet || (git commit -m 'Extract original Drive sprite conversions' && git push)

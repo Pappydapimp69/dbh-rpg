@@ -1,3 +1,4 @@
+import { powerState } from "./powerState.js";
 import { baseStats, characterSpecies, getSpeciesById } from "./characterCreation.js";
 import { forms, getFormMasteryRank, nextFormMasteryTarget } from "./formMastery.js";
 
@@ -2704,7 +2705,8 @@ function updateHud() {
   ui.spBar.style.width = `${clamp((p.sp / p.maxSp) * 100, 0, 100)}%`;
   ui.xpBar.style.width = `${clamp((p.xp / xpToNextLevel()) * 100, 0, 100)}%`;
   ui.levelText.textContent = `Lv ${p.level} ${p.speciesName || "Terran"} ${p.style}`;
-  ui.formText.textContent = `${p.form} R${getCurrentFormMasteryRank()}`;
+  const power = powerState(p.basePower, forms[p.form].power, p.maxSp > 0 ? p.sp / p.maxSp : 0);
+  ui.formText.textContent = `${p.form} R${getCurrentFormMasteryRank()} | PL ${power.current.toFixed(1)}/${power.maximum.toFixed(1)}`;
   ui.moneyText.textContent = `${p.money}c`;
   ensureRuntimeFlags();
   updateQuestTracker();

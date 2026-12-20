@@ -1,3 +1,4 @@
+import { loadLegacyTerrain, drawLegacyTerrain } from "./legacyTerrain.js";
 import { physicalDamage, kiDamage, kiCost } from "./combatMath.js";
 import { powerState, adjustPower } from "./powerState.js";
 import { baseStats, characterSpecies, getSpeciesById } from "./characterCreation.js";
@@ -6,6 +7,7 @@ import { forms, getFormMasteryRank, nextFormMasteryTarget } from "./formMastery.
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
 ctx.imageSmoothingEnabled = false;
+loadLegacyTerrain();
 
 const ui = {
   zoneName: document.getElementById("zoneName"),
@@ -2391,6 +2393,7 @@ function draw() {
 
 function drawMap(map, z) {
   ctx.clearRect(0, 0, innerWidth, innerHeight);
+  const terrainNow = performance.now();
   const sx = Math.floor(camera.x / TILE);
   const sy = Math.floor(camera.y / TILE);
   const ex = sx + Math.ceil(innerWidth / TILE) + 2;
@@ -2400,6 +2403,7 @@ function drawMap(map, z) {
       const t = map.tiles[y]?.[x] || "wall";
       ctx.fillStyle = palette[t] || "#5aa9d6";
       ctx.fillRect(x * TILE - camera.x, y * TILE - camera.y, TILE, TILE);
+      drawLegacyTerrain(ctx, t, x * TILE - camera.x, y * TILE - camera.y, TILE, x, y, terrainNow);
       ctx.fillStyle = "rgba(0,0,0,0.08)";
       ctx.fillRect(x * TILE - camera.x, y * TILE - camera.y, TILE, 1);
       ctx.fillRect(x * TILE - camera.x, y * TILE - camera.y, 1, TILE);

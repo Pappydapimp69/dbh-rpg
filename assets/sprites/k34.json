@@ -1,0 +1,1 @@
+{"width": 32, "height": 32, "states": [{"name": "", "dirs": 1, "frames": 1, "delay_ticks": 1, "flags": 0, "tiles": [{"index": 0, "frame": 0, "direction": "south", "icon_id": 7, "hotspot": [0, 32], "x": 0, "y": 0}]}]}

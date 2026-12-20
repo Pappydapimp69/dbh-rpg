@@ -1,5 +1,5 @@
 let asset;
-let direction = "south", moving = false, action = "", actionUntil = 0;
+let direction = "south", moving = false, action = "", actionUntil = 0, actionStart = 0;
 export function loadLegacyCharacter() {
   const url = new URL("../assets/legacy/sprites/vegeta", import.meta.url);
   const image = new Image();
@@ -9,15 +9,21 @@ export function trackLegacyMovement(dx,dy) {
   moving=Boolean(dx||dy);
   if(moving)direction=Math.abs(dx)>Math.abs(dy)?(dx>0?"east":"west"):(dy>0?"south":"north");
 }
-export function legacyAction(name) {action=name;actionUntil=performance.now()+600;}
+export function legacyAction(name, dx=0, dy=0) {
+  if(dx||dy) { trackLegacyMovement(dx,dy); moving=false; }
+  action=name; actionStart=performance.now();
+  const duration={punch:800,blast:1200,hit:300,transform:1600,revert:800};
+  actionUntil=actionStart+(duration[name]||600);
+}
 export function drawLegacyCharacter(ctx,p,x,y,flying) {
   if(!asset||p.speciesId!=="starforged")return false;
   const now=performance.now(), transformed=p.form!=="Base";
   const active=now<actionUntil;
-  const name=active?(action==="punch"?(transformed?"sspunch":"punch"):(transformed?"sski":"norm ki")):flying?"fly":transformed?"super1":"norm";
+  const actions={punch:transformed?"sspunch":"punch",blast:transformed?"sski":"norm ki",hit:"hit",transform:"SS",revert:"rev"};
+  const name=active?actions[action]:flying?"fly":transformed?"super1":"norm";
   const state=asset.states.get(name)||asset.states.get("norm");
   if(!state)return false;
-  const frame=active||moving||flying?Math.floor(now/Math.max(100,(state.delay_ticks||1)*100))%state.frames:0;
+  const frame=active?Math.min(state.frames-1,Math.floor((now-actionStart)/(actionUntil-actionStart)*state.frames)):moving||flying?Math.floor(now/Math.max(100,(state.delay_ticks||1)*100))%state.frames:0;
   const tile=state.tiles.find(t=>t.frame===frame&&t.direction===direction)||state.tiles.find(t=>t.frame===frame);
   if(!tile||tile.x<0||tile.y<0||tile.x+32>asset.image.width||tile.y+32>asset.image.height)return false;
   ctx.drawImage(asset.image,tile.x,tile.y,32,32,x-16,y-24,32,32);

@@ -1141,7 +1141,7 @@ function strike() {
     sfx("swing");
     return;
   }
-  legacyAction("punch");
+  legacyAction("punch", target.x-state.player.x, target.y-state.player.y);
   sfx("swing");
   hitEnemy(target, playerPhysicalDamage(10, target));
 }
@@ -1160,6 +1160,7 @@ function blast() {
   if (power.current < spend) return log("Charge your power before blasting.");
   state.player.sp -= cost;
   state.player.expressedPower = adjustPower(power, -spend).current;
+  legacyAction("blast", (target||breakable).x-state.player.x, (target||breakable).y-state.player.y);
   sfx("blast");
   if (target) hitEnemy(target, kiDamage(240 * forms[state.player.form].power,
     state.player.expressedPower, target.expressedPower ?? Math.max(1, target.atk / 5)));
@@ -1357,7 +1358,8 @@ function updateEncounter(dt) {
   if (encounter.comboTimer === 0) encounter.combo = 0;
   updateEncounterPhase(e);
   encounter.timer += dt;
-  if (actionPressed("strike")) hitEnemy(e, playerPhysicalDamage(13, e));
+  trackLegacyMovement(0, 0);
+  if (actionPressed("strike")) { legacyAction("punch", e.x-state.player.x, e.y-state.player.y); hitEnemy(e, playerPhysicalDamage(13, e)); }
   if (actionPressed("blast")) blast();
   if (actionPressed("guard")) guard();
   if (actionPressed("dodge")) dodge();
@@ -1451,6 +1453,7 @@ function resolveEnemyAttack(enemy) {
   if (guarded) dmg = Math.max(1, Math.round(dmg * 0.38));
   if (encounter.phase > 1 && enemy.boss) dmg += 2;
   p.hp -= dmg;
+  if (!guarded) legacyAction("hit", enemy.x-p.x, enemy.y-p.y);
   addFloatingText(guarded ? `BLOCK -${dmg}` : `-${dmg}`, p.x, p.y - 0.8, guarded ? "#62d6ff" : "#ff5a66");
   sfx(guarded ? "guard" : "hurt");
   log(guarded ? `Blocked ${enemy.name}'s ${encounter.attackName} for ${dmg}.` : `${enemy.name}'s ${encounter.attackName} hits for ${dmg}.`);
@@ -1675,7 +1678,9 @@ function syncExpressedPower() {
 
 function setPlayerForm(name) {
   syncExpressedPower();
+  const changed = state.player.form !== name;
   state.player.form = name;
+  if (changed) legacyAction(name === "Base" ? "revert" : "transform");
   syncExpressedPower();
 }
 

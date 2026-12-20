@@ -1,4 +1,4 @@
-import { loadLegacyCharacter, trackLegacyMovement, legacyAction, drawLegacyCharacter } from "./legacyCharacter.js";
+import { loadLegacyCharacter, trackLegacyMovement, legacyAction, drawLegacyCharacter, drawLegacyEntity } from "./legacyCharacter.js";
 import { loadLegacyTerrain, drawLegacyTerrain } from "./legacyTerrain.js";
 import { physicalDamage, kiDamage, kiCost } from "./combatMath.js";
 import { powerState, adjustPower } from "./powerState.js";
@@ -2457,7 +2457,7 @@ function drawEntities(map) {
   drawLandmark();
   for (const loot of map.loot) drawDiamond(loot.x, loot.y, loot.item.includes("Training") ? "#ffd166" : "#64e690");
   for (const d of map.destructibles) if (d.hp > 0) drawBlock(d.x, d.y, d.kind);
-  for (const npc of activeNpcs(map)) drawPerson(npc.x, npc.y, npc.role === "hidden" ? "#b185ff" : "#ffd166", npc.name);
+  for (const npc of activeNpcs(map)) drawPerson(npc.x, npc.y, npc.role === "hidden" ? "#b185ff" : "#ffd166", npc.name, npc.role);
   for (const e of map.enemies) if (e.alive) drawEnemy(e);
   drawPlayer();
 }
@@ -2546,7 +2546,10 @@ function drawEnemy(e) {
   }
   ctx.fillStyle = e.flash > 0 ? "#fff" : e.boss ? "#ff5a66" : "#d96b4f";
   e.flash = Math.max(0, e.flash - 0.016);
-  ctx.fillRect(x - 12, y - 12, 24, 24);
+  const enemySprite = e.id === "stalker" ? "bobcat" : e.id === "engine" || e.id === "sparring-drone" ? "player" : e.boss ? "radditz" : "trunks";
+  const dx=state.player.x-e.x, dy=state.player.y-e.y;
+  const facing=Math.abs(dx)>Math.abs(dy)?(dx>0?"east":"west"):(dy>0?"south":"north");
+  if (!drawLegacyEntity(ctx, enemySprite, x, y, e.flash>0?"hit":isEncounterTarget&&encounter.timer>=encounter.attackPeriod*0.62?"punch":"norm", facing, isEncounterTarget)) ctx.fillRect(x - 12, y - 12, 24, 24);
   ctx.fillStyle = "#000";
   ctx.fillRect(x - 8, y - 20, 16, 3);
   ctx.fillStyle = "#64e690";
@@ -2554,13 +2557,16 @@ function drawEnemy(e) {
   label(e.name, x, y - 26);
 }
 
-function drawPerson(tx, ty, color, name) {
+function drawPerson(tx, ty, color, name, role) {
   const x = tx * TILE - camera.x;
   const y = ty * TILE - camera.y;
+  const sprite = ({mentor:"corin",hidden:"kais",training:"gohan",shop:"Dende",boss:"radditz",final:"vegeta"})[role] || "player";
+  if (!drawLegacyEntity(ctx,sprite,x,y)) {
   ctx.fillStyle = color;
   ctx.fillRect(x - 8, y - 14, 16, 24);
   ctx.fillStyle = "#f0c49a";
   ctx.fillRect(x - 6, y - 22, 12, 10);
+  }
   label(name, x, y - 28);
 }
 
@@ -2581,6 +2587,7 @@ function drawBlock(tx, ty, kind) {
   const x = tx * TILE - camera.x;
   const y = ty * TILE - camera.y;
   ctx.fillStyle = kind.includes("rock") || kind.includes("obsidian") ? "#4b5058" : "#7a5637";
+  if (drawLegacyEntity(ctx, kind.includes("rock") || kind.includes("obsidian") ? "rock" : "tree", x,y)) return;
   ctx.fillRect(x - 14, y - 14, 28, 28);
   ctx.strokeStyle = "rgba(255,255,255,0.28)";
   ctx.strokeRect(x - 14, y - 14, 28, 28);

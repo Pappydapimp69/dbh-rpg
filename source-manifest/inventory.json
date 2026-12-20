@@ -1,0 +1,92 @@
+{
+  "source": "Original Google Drive BYOND project",
+  "files": [
+    {
+      "path": "dbh reborn.dme",
+      "id": "16VPjWJ8SZSmO2DRnRmTQh9K5nTCCyjg5",
+      "status": "identified; source audit pending"
+    },
+    {
+      "path": "Areas.dm",
+      "id": "1Z5CzEXcA0AxtrlJpaEhgXGylSRjuCu-p",
+      "status": "identified; source audit pending"
+    },
+    {
+      "path": "creation.dm",
+      "id": "14WqmIV9s7afJnmjglnqeo6ZifGyhG5ot",
+      "status": "identified; source audit pending"
+    },
+    {
+      "path": "dbh reborn.dm",
+      "id": "1wp-6-EdnlI5_zcA3tPD818pXnHUvYdNT",
+      "status": "identified; source audit pending"
+    },
+    {
+      "path": "ExplodeEffect.dm",
+      "id": "1PZws7igAA-bBJ1CLNTbk-_AP0QCN6Bi",
+      "status": "identified; source audit pending"
+    },
+    {
+      "path": "Explosions.dm",
+      "id": "1mPLpGWES3DybGJnNCPsYIWAk8dT6vxND",
+      "status": "identified; source audit pending"
+    },
+    {
+      "path": "mobs.dm",
+      "id": "1Igwvowv9fYLHfQS_i6By9izs13ZwbRRE",
+      "status": "identified; source audit pending"
+    },
+    {
+      "path": "Objects.dm",
+      "id": "196XzR-ppeo5aYsy-OJOXEOfWrZ84LLKy",
+      "status": "identified; source audit pending"
+    },
+    {
+      "path": "Procedures.dm",
+      "id": "1tPKX9L_Be1zaeujrqm4I1tG9mE5-yTXA",
+      "status": "identified; source audit pending"
+    },
+    {
+      "path": "Turfs.dm",
+      "id": "1GcD0Zh5KHw5BZKBoyVzzYnNaZcdZqcF8",
+      "status": "identified; source audit pending"
+    },
+    {
+      "path": "Verbs - Attack.dm",
+      "id": "1aCWtXDp8oF0w6rp0HVgEnnHX5MHRmXQU",
+      "status": "identified; source audit pending"
+    },
+    {
+      "path": "Verbs - general.dm",
+      "id": "1cmh_sWTEuFdS79luhI-buumVkZhHhBQG",
+      "status": "identified; source audit pending"
+    },
+    {
+      "path": "Verbs - Power.dm",
+      "id": "1yvceytW8RvgbR8TctkquAOyduMUGp",
+      "status": "identified; source audit pending"
+    },
+    {
+      "path": "Verbs - Training.dm",
+      "id": "1nS3jALt-LuGfslz4OqnA-7yfol",
+      "status": "identified; source audit pending"
+    },
+    {
+      "path": "Verbs - Uniques.dm",
+      "id": "1_w4h-PR4ZoKLlxaE-A2htcOVQEuTCKVP",
+      "status": "identified; source audit pending"
+    }
+  ],
+  "excluded": [
+    "player saves",
+    "admin source pending credential review"
+  ],
+  "missing": [
+    "world.dmp",
+    "deadron/basecamp/BaseCamp.dm",
+    "deadron/eventloop/eventloop.dm",
+    "deadron/eventloop/implementation.dm",
+    "deadron/pathfinding/implementation.dm",
+    "deadron/pathfinding/PathFinding.dm"
+  ]
+}

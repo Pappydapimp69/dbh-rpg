@@ -63,13 +63,13 @@
     },
     {
       "path": "Verbs - Power.dm",
-      "id": "1yvceytW8RvgbR8TctkquAOyduMUGp",
-      "status": "identified; source audit pending"
+      "id": "1yvceytW8RvgbRr8TctkquAOyduMdgUGp",
+      "status": "inspected; partial port"
     },
     {
       "path": "Verbs - Training.dm",
-      "id": "1nS3jALt-LuGfslz4OqnA-7yfol",
-      "status": "identified; source audit pending"
+      "id": "1nS3jALt-LuGfslz4OwgQ8T0qnA-7yfol",
+      "status": "inspected; AP port"
     },
     {
       "path": "Verbs - Uniques.dm",

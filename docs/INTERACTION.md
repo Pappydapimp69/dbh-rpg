@@ -1,0 +1,1 @@
+Preview now connects original character presets, training bag clicks, level arithmetic and +1 AP spending. Facing-adjacent interaction is a browser adaptation; space, touch and gamepad A. NPC dialogue, physical/ki combat, persistence and TS integration pending. JS preview duplicates TS rules. Runtime not tested.

@@ -39,9 +39,9 @@ def decode(data, compatibility=0):
     states, images = [], []
     for _ in range(count):
         dirs, frames, delay, flags, length = read("HHHBH")
-        if dirs not in (1,4,8) or not frames or not length:
+        if dirs not in (1,4,8) or not frames:
             raise ValueError("invalid state")
-        name = take(length)
+        name = take(length) if length else b"\x00"
         if name[-1] != 0:
             raise ValueError("invalid state name")
         state = dict(name=name[:-1].decode("latin1"), dirs=dirs, frames=frames,

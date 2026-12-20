@@ -1,4 +1,4 @@
-import { powerState } from "./powerState.js";
+import { powerState, adjustPower } from "./powerState.js";
 import { baseStats, characterSpecies, getSpeciesById } from "./characterCreation.js";
 import { forms, getFormMasteryRank, nextFormMasteryTarget } from "./formMastery.js";
 
@@ -685,6 +685,7 @@ function update(dt) {
   if (encounter) updateEncounter(dt);
   else if (minigame) updateMinigame(dt);
   else updateExploration(dt);
+  updateExpressedPower(dt);
   updateOpeningArc(dt);
   updateFloaters(dt);
   updateScreenEffects(dt);
@@ -1646,10 +1647,30 @@ function unlockForm(name) {
   if (name === "Iron Spirit") completeObjective(39);
 }
 
+function syncExpressedPower() {
+  const p = state.player;
+  const next = powerState(p.basePower, forms[p.form].power, 1);
+  p.expressedPower = Math.max(0, Math.min(next.maximum,
+    Number.isFinite(p.expressedPower) ? p.expressedPower : next.maximum * (p.maxSp > 0 ? p.sp / p.maxSp : 0)));
+  return { ...next, current: p.expressedPower };
+}
+
+function setPlayerForm(name) {
+  syncExpressedPower();
+  state.player.form = name;
+  syncExpressedPower();
+}
+
+function updateExpressedPower(dt) {
+  const power = syncExpressedPower();
+  const direction = Number(keys.has("c")) - Number(keys.has("v"));
+  state.player.expressedPower = adjustPower(power, direction * power.maximum * dt * 0.5).current;
+}
+
 function cycleForm() {
   const list = state.player.forms;
   const i = list.indexOf(state.player.form);
-  state.player.form = list[(i + 1) % list.length];
+  setPlayerForm(list[(i + 1) % list.length]);
   sfx("transform");
 }
 
@@ -1669,7 +1690,7 @@ function drainForm(dt) {
   gainFormMastery(dt * (encounter ? 2.2 : 0.7), "active");
   if (state.player.sp <= 0) {
     state.player.sp = 0;
-    state.player.form = "Base";
+    setPlayerForm("Base");
     log("Your transformation drops.");
   }
 }
@@ -1796,6 +1817,7 @@ function applySpeciesToPlayer(speciesId, resetVitals = true) {
   if (resetVitals) {
     p.hp = p.maxHp;
     p.sp = p.maxSp;
+    p.expressedPower = p.basePower * forms[p.form].power;
   }
 }
 
@@ -2061,7 +2083,7 @@ function showForms() {
   </div>`);
   ui.modalBody.querySelectorAll("[data-form-choice]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      state.player.form = btn.dataset.formChoice;
+      setPlayerForm(btn.dataset.formChoice);
       log(`Selected ${state.player.form}.`);
       sfx("transform");
       ui.modal.close();
@@ -2705,8 +2727,9 @@ function updateHud() {
   ui.spBar.style.width = `${clamp((p.sp / p.maxSp) * 100, 0, 100)}%`;
   ui.xpBar.style.width = `${clamp((p.xp / xpToNextLevel()) * 100, 0, 100)}%`;
   ui.levelText.textContent = `Lv ${p.level} ${p.speciesName || "Terran"} ${p.style}`;
-  const power = powerState(p.basePower, forms[p.form].power, p.maxSp > 0 ? p.sp / p.maxSp : 0);
-  ui.formText.textContent = `${p.form} R${getCurrentFormMasteryRank()} | PL ${power.current.toFixed(1)}/${power.maximum.toFixed(1)}`;
+  const power = powerState(p.basePower, forms[p.form].power, 1);
+  power.current = Number.isFinite(p.expressedPower) ? Math.min(power.maximum, p.expressedPower) : power.maximum;
+  ui.formText.textContent = `${p.form} R${getCurrentFormMasteryRank()} | PL ${power.current.toFixed(1)}/${power.maximum.toFixed(1)} (C charge / V suppress)`;
   ui.moneyText.textContent = `${p.money}c`;
   ensureRuntimeFlags();
   updateQuestTracker();
@@ -2851,6 +2874,7 @@ function hydrateSave(data) {
   ensureRuntimeFlags();
   ensurePlayerCharacterDefaults();
   ensureFormMasteryDefaults();
+  syncExpressedPower();
 }
 
 function showExportSave() {

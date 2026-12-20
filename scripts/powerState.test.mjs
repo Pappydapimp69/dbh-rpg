@@ -16,4 +16,16 @@ assert.equal(adjustPower(transformed, -500).current, 0);
 assert.equal(base.current, 100);
 assert.throws(() => powerState(-1), RangeError);
 assert.throws(() => adjustPower(base, NaN), RangeError);
+// Charge and suppress at the provisional 50% maximum per second rate.
+let power = powerState(100, 4, 0);
+for (let i = 0; i < 20; i++) power = adjustPower(power, power.maximum * 0.1 * 0.5);
+assert.equal(power.current, 400);
+for (let i = 0; i < 10; i++) power = adjustPower(power, -power.maximum * 0.1 * 0.5);
+assert.equal(power.current, 200);
+const saved = JSON.parse(JSON.stringify(power));
+assert.deepEqual(saved, power);
+assert.equal(changePowerForm(saved, 1).current, 100);
+for (let i = 0; i < 100; i++) power = changePowerForm(changePowerForm(power, 1), 4);
+assert.equal(power.current, 100);
+assert.equal(power.base, 100);
 console.log("Power state regression checks passed");

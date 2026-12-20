@@ -54,11 +54,11 @@ def decode(data, compatibility=0):
                 if sum(lengths) != 1024:
                     raise ValueError("invalid pixel run lengths")
                 packed = take(((len(lengths)+7)//8)*bits)
-                value = int.from_bytes(packed,"big")
+                value = int.from_bytes(packed,"little")
                 total = len(packed)*8
                 pixels = []
                 for j,n in enumerate(lengths):
-                    index = (value >> (total-(j+1)*bits)) & ((1<<bits)-1)
+                    index = (value >> (j*bits)) & ((1<<bits)-1)
                     if index >= palette_limit:
                         raise ValueError("palette index out of range")
                     pixels.extend([palette[index]]*n)

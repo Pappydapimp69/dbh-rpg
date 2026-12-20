@@ -2,6 +2,7 @@ import { spawnSync } from "node:child_process";
 
 run("node", ["--check", "src/main.js"]);
 run("node", ["scripts/smoke.mjs"]);
+run("node", ["scripts/powerState.test.mjs"]);
 
 function run(command, args) {
   const result = spawnSync(command, args, { stdio: "inherit", shell: process.platform === "win32" });
